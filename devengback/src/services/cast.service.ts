@@ -2,7 +2,7 @@ import Cast, { ICastMember } from '../models/Cast';
 import AIModel from '../models/AIModel';
 import { Op } from 'sequelize';
 import { BillingService } from './billing.service'; // Import your BillingService
-import { ConflictError, ForbiddenError, BadRequestError } from '../utils/api-errors'; // Import specific custom errors, added BadRequestError for duck issues
+import { ConflictError, ForbiddenError, BadRequestError } from '../utils/api-errors'; // Import specific custom errors, added BadRequestError for credit issues
 
 export interface CreateCastMemberDTO {
   userId: string;
@@ -31,7 +31,7 @@ export interface UpdateCastMemberDTO {
 export class CastService {
   public async createCastMember(data: CreateCastMemberDTO): Promise<
     ICastMember & {
-      deductedDucks?: string;
+      deductedCredits?: string;
     }
   > {
     const systemCastMembers = await Cast.findAll({
@@ -75,13 +75,13 @@ export class CastService {
       }
     }
 
-    //  1. Check content limits AND duck balance using BillingService ---
+    //  1. Check content limits AND credit balance using BillingService ---
     const canCreateResult = await BillingService.canCreateTemplate(data.userId, 'cast');
     if (!canCreateResult.allowed) {
-      // Throw ForbiddenError with the reason from BillingService (which now includes duck reasons)
+      // Throw ForbiddenError with the reason from BillingService (which now includes credit reasons)
       throw new ForbiddenError(
         canCreateResult.reason ||
-          'You have reached your limit or have insufficient ducks to create cast members.'
+          'You have reached your limit or have insufficient credits to create cast members.'
       );
     }
 
@@ -97,13 +97,13 @@ export class CastService {
       throw new ConflictError('A cast member with this name already exists for this user.');
     }
 
-    // : 3. Deduct ducks for the creation action AFTER all other validations pass ---
-    const deductResult = await BillingService.deductDucksForAction(data.userId, 'cast_create');
+    // : 3. Deduct credits for the creation action AFTER all other validations pass ---
+    const deductResult = await BillingService.deductCreditsForAction(data.userId, 'cast_create');
     if (!deductResult.success) {
       // This case should ideally not be hit if canCreateTemplate is accurate,
       // but it's a final safeguard against race conditions or unexpected state.
       throw new BadRequestError(
-        deductResult.reason || 'Failed to deduct ducks for cast member creation.'
+        deductResult.reason || 'Failed to deduct credits for cast member creation.'
       );
     }
 
@@ -111,7 +111,7 @@ export class CastService {
     const castMember = await Cast.create(data as any);
     return {
       ...castMember.toJSON(),
-      deductedDucks: deductResult.deductedDucks,
+      deductedCredits: deductResult.deductedCredits,
     };
   }
 
@@ -160,7 +160,7 @@ export class CastService {
       where: {
         [Op.or]: [
           { userId }, // User's own cast members
-          { isSystem: true }, // System cast members (like Duck)
+          { isSystem: true }, // System cast members (like Guide)
         ],
       },
       order: [

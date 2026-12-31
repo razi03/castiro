@@ -39,7 +39,7 @@ export const useCastMembers = () => {
         queryClient.invalidateQueries({ queryKey: castMemberKeys.lists() });
         toast({
           title: "Cast Member Created",
-          description: `"${newCastMember.name}" has been successfully created. \n Deduction: ${newCastMember.deductedDucks} Ducks.`,
+          description: `"${newCastMember.name}" has been successfully created. \n Deduction: ${newCastMember.deductedCredits} Credits.`,
         });
       },
       onError: (error) => {

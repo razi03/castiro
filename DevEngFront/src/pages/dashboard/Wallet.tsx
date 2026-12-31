@@ -70,7 +70,7 @@ const Wallet = () => {
               Your Digital Wallet
             </h1>
             <p className="text-muted-foreground max-w-2xl mx-auto font-ubuntu">
-              View your current Duck balance, monthly allowances, and content
+              View your current credit balance, monthly allowances, and content
               creation limits.
             </p>
           </motion.div>

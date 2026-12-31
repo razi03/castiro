@@ -68,17 +68,17 @@ export const UserWalletDisplay = ({ item }) => {
           </CardTitle>
         </CardHeader>
         <CardContent className="grid gap-6">
-          {/* Ducks Overview */}
+          {/* Credits Overview */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="flex items-center justify-between p-4 glass-search-x">
               <div className="flex items-center gap-3">
                 <Feather className="h-6 w-6 text-blue-500" />
                 <div>
                   <p className="text-sm text-muted-foreground">
-                    Total Ducks Available
+                    Total Credits Available
                   </p>
                   <p className="text-2xl font-bold text-white">
-                    {wallet.aiUsage.totalDucksAvailable}
+                    {wallet.aiUsage.totalCreditsAvailable}
                   </p>
                 </div>
               </div>
@@ -89,7 +89,7 @@ export const UserWalletDisplay = ({ item }) => {
                 <div>
                   <p className="text-sm text-muted-foreground">Monthly Quota</p>
                   <p className="text-2xl font-bold text-white">
-                    {wallet.aiUsage.monthlyDuckQuota}
+                    {wallet.aiUsage.monthlyCreditQuota}
                   </p>
                 </div>
               </div>
@@ -99,10 +99,10 @@ export const UserWalletDisplay = ({ item }) => {
                 <Bot className="h-6 w-6 text-purple-500" />
                 <div>
                   <p className="text-sm text-muted-foreground">
-                    Ducks Consumed This Month
+                    Credits Consumed This Month
                   </p>
                   <p className="text-2xl font-bold text-white">
-                    {wallet.aiUsage.ducksConsumedThisMonth.toFixed(2)}
+                    {wallet.aiUsage.creditsConsumedThisMonth.toFixed(2)}
                   </p>
                 </div>
               </div>
@@ -112,10 +112,10 @@ export const UserWalletDisplay = ({ item }) => {
                 <Bot className="h-6 w-6 text-red-500" />
                 <div>
                   <p className="text-sm text-muted-foreground">
-                    Ducks Consumed Today
+                    Credits Consumed Today
                   </p>
                   <p className="text-2xl font-bold text-white">
-                    {wallet.aiUsage.ducksConsumedToday.toFixed(2)}
+                    {wallet.aiUsage.creditsConsumedToday.toFixed(2)}
                   </p>
                 </div>
               </div>

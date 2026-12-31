@@ -22,7 +22,7 @@ export type GetBillingStatusPayload = {
 
 interface BillingStatusResponse {
   currentTier: "trial" | "core" | "pro";
-  isOutOfDucks: boolean;
+  isOutOfCredits: boolean;
   isTrialExpired: boolean;
   shouldShowUpgradePrompt: boolean;
   trialDaysLeft: number | null;
@@ -33,10 +33,10 @@ interface BillingStatusResponse {
     trialEndDate?: string;
   };
   wallet: {
-    totalDucksAvailable: number;
-    monthlyDuckQuota: number;
-    dailyDuckBonusRemaining: number;
-    rolloverDucks: number;
+    totalCreditsAvailable: number;
+    monthlyCreditQuota: number;
+    dailyCreditBonusRemaining: number;
+    rolloverCredits: number;
     lastDailyReset: string;
     lastMonthlyReset: string;
   };

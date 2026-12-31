@@ -436,7 +436,7 @@ const handleSubscriptionDeletion = async (subscription: Stripe.Subscription) => 
       oldTier as 'trial' | 'core' | 'pro', // their old tier (core/pro)
       'trial' // new tier
     );
-    logger.info(`🦆 Reset ducks for userId ${userSubscription.userId} from ${oldTier} to trial`);
+    logger.info(`Reset credits for userId ${userSubscription.userId} from ${oldTier} to trial`);
   } catch (error) {
     logger.error(`Error handling subscription deletion from webhook: ${error}`);
     throw error;
@@ -556,14 +556,14 @@ const handleSubscriptionCancellation = async (subscription: Stripe.Subscription)
       `📝 UserSubscription for userId ${userSubscription.userId} (ID: ${userSubscription.id}) marked as canceled.`
     );
 
-    // RESET DUCKS/BILLING FOR TRIAL TIER
+    // RESET CREDITS/BILLING FOR TRIAL TIER
     const oldTier = userSubscription.tier;
     await BillingService.handleTierChangeWithOldTier(
       userSubscription.userId,
       oldTier as 'trial' | 'core' | 'pro', // their old tier (core/pro)
       'trial' // new tier
     );
-    logger.info(`🦆 Reset ducks for userId ${userSubscription.userId} from ${oldTier} to trial`);
+    logger.info(`Reset credits for userId ${userSubscription.userId} from ${oldTier} to trial`);
   } catch (error) {
     logger.error(`Error handling subscription cancellation from webhook: ${error}`);
     throw error;

@@ -9,7 +9,7 @@ import UserSession from './UserSession';
 import Session from './Session';
 import UserSubscription from './UserSubscription';
 import UserWallet from './UserWallet';
-import DuckTransaction from './DuckTransaction';
+import CreditTransaction from './CreditTransaction';
 import StripeEvent from './StripeEvent';
 import AIModel from './AIModel';
 import File from './File';
@@ -84,15 +84,15 @@ UserWallet.belongsTo(User, {
   as: 'user', // Allows you to do userWallet.getUser()
 });
 
-// User-DuckTransaction relationship (One-to-Many)
-User.hasMany(DuckTransaction, {
-  foreignKey: 'userId', // DuckTransaction records will have a userId column
-  as: 'duckTransactions', // Allows you to do user.getDuckTransactions()
-  onDelete: 'CASCADE', // If a User is deleted, their DuckTransaction records are also deleted
+// User-CreditTransaction relationship (One-to-Many)
+User.hasMany(CreditTransaction, {
+  foreignKey: 'userId', // CreditTransaction records will have a userId column
+  as: 'creditTransactions', // Allows you to do user.getCreditTransactions()
+  onDelete: 'CASCADE', // If a User is deleted, their CreditTransaction records are also deleted
 });
-DuckTransaction.belongsTo(User, {
+CreditTransaction.belongsTo(User, {
   foreignKey: 'userId',
-  as: 'user', // Allows you to do duckTransaction.getUser()
+  as: 'user', // Allows you to do creditTransaction.getUser()
 });
 
 // StripeEvent does not typically have direct associations with User model in this way.
@@ -134,7 +134,7 @@ export {
   Session,
   UserSubscription,
   UserWallet,
-  DuckTransaction,
+  CreditTransaction,
   StripeEvent,
   AIModel,
   File,

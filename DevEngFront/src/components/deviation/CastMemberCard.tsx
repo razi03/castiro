@@ -10,7 +10,7 @@ export interface CastMemberType {
   aiModelId?: string;
   aiModelName?: string;
   invocationPhrases?: string[];
-  deductedDucks?:string;  
+  deductedCredits?:string;  
   
 }
 interface CastMemberCardProps {
@@ -70,7 +70,7 @@ export function CastMemberCard({ castMember, onDelete, onEdit }: CastMemberCardP
         </div>
 
         {/* three dots dropdown */}
-        {castMember.name !== "Duck" && (
+        {castMember.name !== "Guide" && (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <button className="glass-more-button h-8 w-8 flex items-center justify-center">

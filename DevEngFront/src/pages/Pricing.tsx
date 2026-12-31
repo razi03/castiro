@@ -9,7 +9,7 @@ import { SwitchButton } from "./pricingPageFeatures/SwitchButtons";
 
 const pricingPlans = [
   {
-    name: "Free Duck",
+    name: "Free",
     price: "FREE",
     period: "",
     description: "Explore & Tinker",
@@ -42,8 +42,8 @@ const pricingPlans = [
       "Unlimited Cast Members",
       "Unlimited Protocols ",
       "All Levels Unlocked",
-      "1500 Monthly Ducks Quota",
-      "40% rollover unused Ducks",
+      "1500 Monthly Credit Quota",
+      "40% rollover unused Credits",
       "Complete Operator Profile",
       "Document Management",
       "Task Tracking System",
@@ -53,7 +53,7 @@ const pricingPlans = [
     popular: true,
   },
   {
-    name: "Multi-Duck Plan",
+    name: "Multi-Agent Plan",
     description: "Deploy & Scale",
     buttonText: "Coming Soon",
     popular: false,

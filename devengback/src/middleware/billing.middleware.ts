@@ -16,7 +16,7 @@ export const ensureBillingAccess = async (
     return;
   }
 
-  // Demo bypass: skip the trial-expiry / out-of-ducks gate for any user whose email contains
+  // Demo bypass: skip the trial-expiry / out-of-credits gate for any user whose email contains
   // "demo" (case-insensitive). Wallet deduction (BillingService.logCompletedAIUsageAndDeduct)
   // still runs after each chat — only the gate is skipped, not the accounting. Real users
   // (e.g. someone@example.com) fall through to the normal billing checks below.
@@ -32,14 +32,14 @@ export const ensureBillingAccess = async (
     //  Build billing status object
     const billingStatus = {
       isTrialExpired: false,
-      isOutOfDucks: false,
+      isOutOfCredits: false,
       shouldShowUpgradePrompt: false,
       trialDaysLeft: null as number | null,
       currentTier: tier,
     };
 
     const wallet = await BillingService.applyDailyAndMonthlyResets(userId);
-    const balance = Number(wallet.totalDucksAvailable) || 0;
+    const balance = Number(wallet.totalCreditsAvailable) || 0;
 
     // --- Trial user logic ---
     if (tier === 'trial') {
@@ -52,9 +52,9 @@ export const ensureBillingAccess = async (
           billingStatus.trialDaysLeft = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
         }
       }
-      billingStatus.isOutOfDucks = balance <= 0;
+      billingStatus.isOutOfCredits = balance <= 0;
       billingStatus.shouldShowUpgradePrompt =
-        billingStatus.isTrialExpired || billingStatus.isOutOfDucks;
+        billingStatus.isTrialExpired || billingStatus.isOutOfCredits;
     }
 
     // --- Blocking (only for non-GET requests) ---
@@ -86,13 +86,13 @@ export const ensureBillingAccess = async (
       }
     }
 
-    if (tier === 'trial' && billingStatus.isOutOfDucks) {
+    if (tier === 'trial' && billingStatus.isOutOfCredits) {
       logger.warn(
-        `[BillingMiddleware] Block TRIAL out of ducks → user=${userId}, path=${req.path}`
+        `[BillingMiddleware] Block TRIAL out of credits → user=${userId}, path=${req.path}`
       );
       res.status(402).json({
-        error: 'OUT_OF_DUCKS',
-        message: 'You’ve used all your trial ducks. Subscribe to get more!',
+        error: 'OUT_OF_CREDITS',
+        message: 'You’ve used all your trial credits. Subscribe to get more!',
         action: 'SUBSCRIBE',
         billingStatus,
       });

@@ -10,8 +10,8 @@ export interface IAIUsage {
   modelUsed: string; // e.g., 'gpt-4o', 'gemini-pro'
   inputTokens: number; // Number of tokens sent to the AI
   outputTokens: number; // Number of tokens received from the AI
-  estimatedDucks: number; // Ducks estimated for the interaction at the start
-  actualDucks: number; // Actual ducks consumed for the interaction (final cost)
+  estimatedCredits: number; // Credits estimated for the interaction at the start
+  actualCredits: number; // Actual credits consumed for the interaction (final cost)
   status: 'pending' | 'completed' | 'failed' | 'refunded'; // Status of the AI interaction for billing
   aiResponseId?: string; // Optional: ID from the AI service itself (e.g., OpenAI's response ID)
   createdAt?: Date;
@@ -26,8 +26,8 @@ interface AIUsageCreationAttributes
     | 'aiResponseId'
     | 'createdAt'
     | 'updatedAt'
-    | 'estimatedDucks'
-    | 'actualDucks'
+    | 'estimatedCredits'
+    | 'actualCredits'
     | 'status'
   > {}
 
@@ -39,8 +39,8 @@ class AIUsage extends Model<IAIUsage, AIUsageCreationAttributes> implements IAIU
   declare modelUsed: string;
   declare inputTokens: number;
   declare outputTokens: number;
-  declare estimatedDucks: number;
-  declare actualDucks: number;
+  declare estimatedCredits: number;
+  declare actualCredits: number;
   declare status: 'pending' | 'completed' | 'failed' | 'refunded';
   declare aiResponseId?: string;
   declare createdAt: Date;
@@ -89,19 +89,19 @@ AIUsage.init(
       defaultValue: 0,
       field: 'output_tokens',
     },
-    estimatedDucks: {
+    estimatedCredits: {
       // Re-added
-      type: DataTypes.FLOAT, // Use FLOAT for potential fractional duck costs
+      type: DataTypes.FLOAT, // Use FLOAT for potential fractional credit costs
       allowNull: false,
       defaultValue: 0.0,
-      field: 'estimated_ducks',
+      field: 'estimated_credits',
     },
-    actualDucks: {
+    actualCredits: {
       // Re-added
-      type: DataTypes.FLOAT, // Use FLOAT for potential fractional duck costs
+      type: DataTypes.FLOAT, // Use FLOAT for potential fractional credit costs
       allowNull: false,
       defaultValue: 0.0,
-      field: 'actual_ducks',
+      field: 'actual_credits',
     },
     status: {
       // Re-added for tracking billing state

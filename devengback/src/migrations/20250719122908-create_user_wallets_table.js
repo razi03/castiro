@@ -19,17 +19,17 @@ module.exports = {
         onUpdate: 'CASCADE',
         onDelete: 'CASCADE',
       },
-      total_ducks_available: {
+      total_credits_available: {
         type: Sequelize.FLOAT,
         defaultValue: 0,
         allowNull: false,
       },
-      monthly_duck_quota: {
+      monthly_credit_quota: {
         type: Sequelize.INTEGER,
         defaultValue: 0,
         allowNull: false,
       },
-      daily_duck_bonus_remaining: {
+      daily_credit_bonus_remaining: {
         type: Sequelize.INTEGER,
         defaultValue: 0,
         allowNull: false,
@@ -38,7 +38,7 @@ module.exports = {
         type: Sequelize.DATE,
         allowNull: true,
       },
-      rollover_ducks: {
+      rollover_credits: {
         type: Sequelize.INTEGER,
         defaultValue: 0,
         allowNull: false,
@@ -57,7 +57,7 @@ module.exports = {
         defaultValue: 0,
         allowNull: false,
       },
-      one_time_duck_grant_given: {
+      one_time_credit_grant_given: {
         type: Sequelize.BOOLEAN,
         defaultValue: false,
         allowNull: false,

@@ -4,12 +4,12 @@ module.exports = {
   up: async (queryInterface, Sequelize) => {
     // Define ENUM type for transaction type
     await queryInterface.sequelize.query(`
-      CREATE TYPE "enum_duck_transactions_type" AS ENUM(
+      CREATE TYPE "enum_credit_transactions_type" AS ENUM(
         'allocation', 'deduction', 'bonus', 'grant', 'rollover', 'adjustment'
       );
     `);
 
-    await queryInterface.createTable('duck_transactions', {
+    await queryInterface.createTable('credit_transactions', {
       id: {
         type: Sequelize.UUID,
         defaultValue: Sequelize.UUIDV4,
@@ -26,7 +26,7 @@ module.exports = {
         onDelete: 'CASCADE',
       },
       type: {
-        type: 'enum_duck_transactions_type', // Use the custom ENUM type
+        type: 'enum_credit_transactions_type', // Use the custom ENUM type
         allowNull: false,
       },
       amount: {
@@ -59,7 +59,7 @@ module.exports = {
   },
 
   down: async (queryInterface, Sequelize) => {
-    await queryInterface.dropTable('duck_transactions');
-    await queryInterface.sequelize.query('DROP TYPE IF EXISTS "enum_duck_transactions_type";');
+    await queryInterface.dropTable('credit_transactions');
+    await queryInterface.sequelize.query('DROP TYPE IF EXISTS "enum_credit_transactions_type";');
   },
 };

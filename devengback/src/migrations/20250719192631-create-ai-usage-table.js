@@ -44,13 +44,13 @@ module.exports = {
         allowNull: false,
         defaultValue: 0,
       },
-      estimated_ducks: {
-        type: Sequelize.FLOAT, // Use FLOAT for potential fractional duck costs
+      estimated_credits: {
+        type: Sequelize.FLOAT, // Use FLOAT for potential fractional credit costs
         allowNull: false,
         defaultValue: 0.0,
       },
-      actual_ducks: {
-        type: Sequelize.FLOAT, // Use FLOAT for potential fractional duck costs
+      actual_credits: {
+        type: Sequelize.FLOAT, // Use FLOAT for potential fractional credit costs
         allowNull: false,
         defaultValue: 0.0,
       },

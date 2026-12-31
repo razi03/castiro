@@ -1,27 +1,27 @@
 import { Model, DataTypes, Optional } from 'sequelize';
 import sequelize from '../config/database';
 
-export interface IDuckTransaction {
+export interface ICreditTransaction {
   id: string;
   userId: string;
   type: 'allocation' | 'deduction' | 'bonus' | 'grant' | 'rollover' | 'adjustment'; // Type of transaction
-  amount: string; // Amount of Ducks transacted
-  balanceAfter: string; // User's Duck balance after this transaction
+  amount: string; // Amount of Credits transacted
+  balanceAfter: string; // User's Credit balance after this transaction
   description?: string; // Human-readable description
   details?: object; // Optional JSON field for additional context (e.g., { action: 'AI_CHAT_MEDIUM' })
   createdAt?: Date;
   updatedAt?: Date;
 }
 
-interface DuckTransactionCreationAttributes
+interface CreditTransactionCreationAttributes
   extends Optional<
-    IDuckTransaction,
+    ICreditTransaction,
     'id' | 'description' | 'details' | 'createdAt' | 'updatedAt'
   > {}
 
-class DuckTransaction
-  extends Model<IDuckTransaction, DuckTransactionCreationAttributes>
-  implements IDuckTransaction
+class CreditTransaction
+  extends Model<ICreditTransaction, CreditTransactionCreationAttributes>
+  implements ICreditTransaction
 {
   declare id: string;
   declare userId: string;
@@ -34,7 +34,7 @@ class DuckTransaction
   declare updatedAt: Date;
 }
 
-DuckTransaction.init(
+CreditTransaction.init(
   {
     id: {
       type: DataTypes.UUID,
@@ -57,11 +57,11 @@ DuckTransaction.init(
       allowNull: false,
     },
     amount: {
-      type: DataTypes.FLOAT, // Use FLOAT for fractional Duck amounts
+      type: DataTypes.FLOAT, // Use FLOAT for fractional Credit amounts
       allowNull: false,
     },
     balanceAfter: {
-      type: DataTypes.FLOAT, // Use FLOAT for fractional Duck amounts
+      type: DataTypes.FLOAT, // Use FLOAT for fractional Credit amounts
       allowNull: false,
       field: 'balance_after',
     },
@@ -76,11 +76,11 @@ DuckTransaction.init(
   },
   {
     sequelize,
-    modelName: 'DuckTransaction', // Make sure this matches the modelName if you use it in associations
-    tableName: 'duck_transactions', // Make sure this matches the tableName if you use it in associations
+    modelName: 'CreditTransaction', // Make sure this matches the modelName if you use it in associations
+    tableName: 'credit_transactions', // Make sure this matches the tableName if you use it in associations
     underscored: true,
     timestamps: true,
   }
 );
 
-export default DuckTransaction;
+export default CreditTransaction;

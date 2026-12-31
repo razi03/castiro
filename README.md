@@ -80,6 +80,8 @@ npx sequelize-cli db:seed:all --seeders-path src/seeders
 node scripts/seed-demo.js
 ```
 
+If you created the database before the credits rename, drop it and run the migrations again.
+
 Each service ships an `.env.example`. Copy it to `.env` and fill in the OpenAI key, database settings, a shared `API_KEY` for Node to Django calls, and random secrets for sessions and JWTs. Then start the three services (`npm run dev` in `devengback/` and `DevEngFront/`, `python manage.py runserver 8000` in `agent_api/`).
 
 The seed script creates a demo account (`demo@example.com` / `Demo1234!`) with a sample project, two agents and three protocols. Any email containing "demo" logs its one-time code to the Node terminal instead of sending email.

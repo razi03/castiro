@@ -20,7 +20,7 @@ import { ChatMessage as AIChatMessage } from '../services/ai/ai.interface';
 import { BillingService } from '../services/billing.service';
 import fetch from 'node-fetch'; // <-- new
 import crypto from 'crypto';
-import { getDuckSystemInstructions } from '../services/ai/duck-instructions';
+import { getGuideSystemInstructions } from '../services/ai/guide-instructions';
 
 import path from 'path';
 import fs from 'fs';
@@ -439,8 +439,8 @@ export const addMessage = async (req: Request, res: Response): Promise<void> => 
     // Pick primary agent and its instructions
     const primaryAgent = castMembers[0];
     let agentInstructions: string;
-    if (primaryAgent.name === 'Duck' && primaryAgent.isSystem) {
-      agentInstructions = getDuckSystemInstructions('Castiro');
+    if (primaryAgent.name === 'Guide' && primaryAgent.isSystem) {
+      agentInstructions = getGuideSystemInstructions('Castiro');
     } else {
       agentInstructions = `You are ${primaryAgent.name}. ${primaryAgent.description?.trim() || 'You are a helpful assistant.'} Your tone is ${primaryAgent.defaultTone?.trim() || 'professional and friendly'}.`;
     }
@@ -1070,7 +1070,7 @@ export const addMessage2 = async (req: Request, res: Response): Promise<void> =>
     // TODO: Implement comprehensive estimation and upfront check here.
     // We need to get what model is used  here so we can add in billing details column
     // At this point, you'd estimate tokens, call BillingService.canGenerateAI,
-    // and potentially deduct estimated ducks before the AI call.
+    // and potentially deduct estimated credits before the AI call.
     // Example:
     // const estimatedInputTokens = await estimateTokens(modifiedContent, messagesForAIContext, systemPrompt, determinedModelUsed);
     // const canGenerateResult = await BillingService.canGenerateAI(userId, estimatedInputTokens, determinedInteractionType, determinedModelUsed);

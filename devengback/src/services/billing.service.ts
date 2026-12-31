@@ -2,17 +2,17 @@ import User from '../models/User';
 import UserSubscription from '../models/UserSubscription';
 import UserWallet from '../models/UserWallet';
 import AIUsage from '../models/AIUsage';
-import DuckTransaction from '../models/DuckTransaction';
+import CreditTransaction from '../models/CreditTransaction';
 import { Op } from 'sequelize';
 
 import CastModel from '../models/Cast';
 import ProtocolModel from '../models/Protocol';
 
 import {
-  getDuckAllowanceByTier,
+  getCreditAllowanceByTier,
   getContentLimitsByTier,
   getModelAccessByTier,
-  calculateCostInDucks,
+  calculateCostInCredits,
   calculateRollover,
 } from '../utils/billing-helpers';
 import logger from '../utils/logger';
@@ -35,7 +35,7 @@ export class BillingService {
     try {
       const tier = await BillingService.getUserTier(userId);
 
-      let actualCost = calculateCostInDucks(
+      let actualCost = calculateCostInCredits(
         tier,
         actualInputTokens + actualOutputTokens,
         interactionType,
@@ -44,7 +44,7 @@ export class BillingService {
       const wallet = await this.applyDailyAndMonthlyResets(userId);
 
       // Convert wallet balance to number for comparison
-      const currentBalance = parseFloat(wallet.totalDucksAvailable);
+      const currentBalance = parseFloat(wallet.totalCreditsAvailable);
       if (currentBalance < actualCost) {
         logger.warn(
           `User ${userId} attempting to overspend. Balance: ${currentBalance}, Cost: ${actualCost}`
@@ -54,7 +54,7 @@ export class BillingService {
       const balanceBeforeDeduction = currentBalance;
       const newBalance = balanceBeforeDeduction - actualCost;
 
-      wallet.set('totalDucksAvailable', newBalance.toFixed(2));
+      wallet.set('totalCreditsAvailable', newBalance.toFixed(2));
       await wallet.save();
 
       await AIUsage.create({
@@ -64,12 +64,12 @@ export class BillingService {
         interactionType: interactionType,
         inputTokens: actualInputTokens,
         outputTokens: actualOutputTokens,
-        estimatedDucks: actualCost,
-        actualDucks: actualCost,
+        estimatedCredits: actualCost,
+        actualCredits: actualCost,
         status: 'completed',
       });
 
-      await DuckTransaction.create({
+      await CreditTransaction.create({
         userId: userId,
         type: 'deduction',
         amount: actualCost.toFixed(2),
@@ -90,7 +90,7 @@ export class BillingService {
         success: false,
         newBalance: (
           await BillingService.getUserUsageStats(userId)
-        ).aiUsage.totalDucksAvailable.toFixed(2),
+        ).aiUsage.totalCreditsAvailable.toFixed(2),
         reason: 'Failed to process billing after AI usage.',
       };
     }
@@ -105,7 +105,7 @@ export class BillingService {
     let wallet = await UserWallet.findOne({ where: { userId } });
 
     const userTier = await this.getUserTier(userId); // Correctly fetch userTier from subscription
-    const tierConfig = getDuckAllowanceByTier(userTier);
+    const tierConfig = getCreditAllowanceByTier(userTier);
     const contentLimitsForTier = getContentLimitsByTier(userTier); // Get current tier's content limits
 
     let needsUpdate = false;
@@ -115,26 +115,26 @@ export class BillingService {
       // Create a default wallet for new users
       wallet = await UserWallet.create({
         userId,
-        totalDucksAvailable: tierConfig.initialDucks.toFixed(2),
-        monthlyDuckQuota: tierConfig.monthlyQuota.toFixed(2),
-        dailyDuckBonusRemaining: tierConfig.dailyBonus.toFixed(2),
-        rolloverDucks: '0',
+        totalCreditsAvailable: tierConfig.initialCredits.toFixed(2),
+        monthlyCreditQuota: tierConfig.monthlyQuota.toFixed(2),
+        dailyCreditBonusRemaining: tierConfig.dailyBonus.toFixed(2),
+        rolloverCredits: '0',
         lastDailyBonusReset: new Date(),
         lastMonthlyReset: new Date(),
         // --- MODIFIED: Initialize content limits from the tier config on creation ---
         castMembersCount: contentLimitsForTier.maxCastMembersLimit,
         protocolsCount: contentLimitsForTier.maxProtocolsLimit,
         // --- END MODIFIED ---
-        oneTimeDuckGrantGiven: true,
+        oneTimeCreditGrantGiven: true,
       });
       logger.info(
-        `🔗 Created UserWallet for new user: ${userId} with initial ducks: ${tierConfig.initialDucks}`
+        `🔗 Created UserWallet for new user: ${userId} with initial credits: ${tierConfig.initialCredits}`
       );
-      await DuckTransaction.create({
+      await CreditTransaction.create({
         userId,
         type: 'allocation',
-        amount: wallet.totalDucksAvailable,
-        balanceAfter: wallet.totalDucksAvailable,
+        amount: wallet.totalCreditsAvailable,
+        balanceAfter: wallet.totalCreditsAvailable,
         description: `Initial wallet allocation for ${userTier} tier.`,
         details: { tier: userTier },
       });
@@ -167,14 +167,14 @@ export class BillingService {
     if (!wallet.lastDailyBonusReset || wallet.lastDailyBonusReset < todayStart) {
       const dailyBonusAwarded = tierConfig.dailyBonus;
       if (dailyBonusAwarded > 0) {
-        const currentBalance = parseFloat(wallet.totalDucksAvailable);
+        const currentBalance = parseFloat(wallet.totalCreditsAvailable);
         const newBalance = currentBalance + dailyBonusAwarded;
-        wallet.set('totalDucksAvailable', newBalance.toFixed(2));
-        wallet.set('dailyDuckBonusRemaining', dailyBonusAwarded.toFixed(2));
+        wallet.set('totalCreditsAvailable', newBalance.toFixed(2));
+        wallet.set('dailyCreditBonusRemaining', dailyBonusAwarded.toFixed(2));
         wallet.lastDailyBonusReset = now;
         needsUpdate = true;
-        transactionDescription.push(`Daily bonus awarded (${dailyBonusAwarded} Ducks).`);
-        await DuckTransaction.create({
+        transactionDescription.push(`Daily bonus awarded (${dailyBonusAwarded} Credits).`);
+        await CreditTransaction.create({
           userId,
           type: 'bonus',
           amount: dailyBonusAwarded.toFixed(2),
@@ -188,33 +188,33 @@ export class BillingService {
     // Apply monthly quota reset and rollover
     if (!wallet.lastMonthlyReset || wallet.lastMonthlyReset < monthStart) {
       let monthlyQuotaAwarded = tierConfig.monthlyQuota;
-      let previousMonthDucks = parseFloat(wallet.totalDucksAvailable);
+      let previousMonthCredits = parseFloat(wallet.totalCreditsAvailable);
 
-      let rolledOverDucks = calculateRollover(previousMonthDucks, userTier);
+      let rolledOverCredits = calculateRollover(previousMonthCredits, userTier);
 
-      const newBalance = monthlyQuotaAwarded + rolledOverDucks;
-      wallet.set('totalDucksAvailable', newBalance.toFixed(2));
-      wallet.set('monthlyDuckQuota', monthlyQuotaAwarded.toFixed(2));
-      wallet.set('rolloverDucks', rolledOverDucks.toFixed(2));
+      const newBalance = monthlyQuotaAwarded + rolledOverCredits;
+      wallet.set('totalCreditsAvailable', newBalance.toFixed(2));
+      wallet.set('monthlyCreditQuota', monthlyQuotaAwarded.toFixed(2));
+      wallet.set('rolloverCredits', rolledOverCredits.toFixed(2));
       wallet.lastMonthlyReset = now;
       needsUpdate = true;
 
-      if (rolledOverDucks > 0) {
+      if (rolledOverCredits > 0) {
         transactionDescription.push(
-          `Monthly quota reset (${monthlyQuotaAwarded} Ducks) with ${rolledOverDucks} Ducks rolled over.`
+          `Monthly quota reset (${monthlyQuotaAwarded} Credits) with ${rolledOverCredits} Credits rolled over.`
         );
-        await DuckTransaction.create({
+        await CreditTransaction.create({
           userId,
           type: 'rollover',
-          amount: rolledOverDucks.toFixed(2),
+          amount: rolledOverCredits.toFixed(2),
           balanceAfter: newBalance.toFixed(2),
-          description: `Rollover ducks from previous month for ${userTier} tier`,
+          description: `Rollover credits from previous month for ${userTier} tier`,
           details: { tier: userTier },
         });
       } else {
-        transactionDescription.push(`Monthly quota reset (${monthlyQuotaAwarded} Ducks).`);
+        transactionDescription.push(`Monthly quota reset (${monthlyQuotaAwarded} Credits).`);
       }
-      await DuckTransaction.create({
+      await CreditTransaction.create({
         userId,
         type: 'allocation',
         amount: monthlyQuotaAwarded.toFixed(2),
@@ -233,7 +233,7 @@ export class BillingService {
   }
 
   /**
-   * Checks if a user is allowed to create a template (cast or protocol) based on content limits AND duck balance.
+   * Checks if a user is allowed to create a template (cast or protocol) based on content limits AND credit balance.
    * @param userId The ID of the user.
    * @param templateType The type of template ('cast' or 'protocol').
    * @param protocolLevel Optional: The level of the protocol, used for calculating creation cost if applicable.
@@ -254,7 +254,7 @@ export class BillingService {
         return { allowed: true }; // Pro tier has no limits
       }
 
-      const tierAllowance = getDuckAllowanceByTier(userTier);
+      const tierAllowance = getCreditAllowanceByTier(userTier);
       const contentLimits = getContentLimitsByTier(userTier); // Already imported, good.
 
       let currentCount = 0;
@@ -282,13 +282,13 @@ export class BillingService {
         };
       }
 
-      //  2. Check duck balance for creation cost ---
-      const cost = calculateCostInDucks(userTier, 0, `${templateType}_create`, protocolLevel); // Pass protocolLevel
-      const currentBalance = parseFloat(wallet.totalDucksAvailable);
+      //  2. Check credit balance for creation cost ---
+      const cost = calculateCostInCredits(userTier, 0, `${templateType}_create`, protocolLevel); // Pass protocolLevel
+      const currentBalance = parseFloat(wallet.totalCreditsAvailable);
       if (currentBalance < cost) {
         return {
           allowed: false,
-          reason: `Insufficient Ducks. You need ${cost} Ducks to create this ${templateType}. You have ${currentBalance} Ducks.`,
+          reason: `Insufficient Credits. You need ${cost} Credits to create this ${templateType}. You have ${currentBalance} Credits.`,
         };
       }
       // --- END ADDED ---
@@ -300,9 +300,9 @@ export class BillingService {
     }
   }
 
-  //  New static method to deduct ducks for an action ---
+  //  New static method to deduct credits for an action ---
   /**
-   * Deducts ducks from a user's wallet for a specific action.
+   * Deducts credits from a user's wallet for a specific action.
    * This should be called AFTER a successful `canCreateTemplate` or `canGenerateAI` check.
    * @param userId The ID of the user.
    * @param actionType The type of action (e.g., 'cast_create', 'protocol_create', 'image_gen', 'chat', 'task_start', 'protocol').
@@ -310,38 +310,38 @@ export class BillingService {
    * @param protocolLevel For protocol-related actions, the level of the protocol.
    * @returns An object indicating success, new balance, and a reason if failed.
    */
-  static async deductDucksForAction(
+  static async deductCreditsForAction(
     userId: string,
     actionType: string,
     totalTokens: number = 0,
     protocolLevel?: number
-  ): Promise<{ success: boolean; newBalance?: string; deductedDucks?: string; reason?: string }> {
+  ): Promise<{ success: boolean; newBalance?: string; deductedCredits?: string; reason?: string }> {
     try {
       const wallet = await this.applyDailyAndMonthlyResets(userId); // Ensure wallet is up-to-date
       const userTier = await this.getUserTier(userId); // Correctly fetch userTier from subscription
 
-      const cost = calculateCostInDucks(userTier, totalTokens, actionType, protocolLevel);
-      const currentBalance = parseFloat(wallet.totalDucksAvailable);
+      const cost = calculateCostInCredits(userTier, totalTokens, actionType, protocolLevel);
+      const currentBalance = parseFloat(wallet.totalCreditsAvailable);
 
       if (currentBalance < cost) {
         logger.warn(
-          `User ${userId} attempted to ${actionType} but has insufficient ducks. Needed: ${cost}, Available: ${currentBalance}`
+          `User ${userId} attempted to ${actionType} but has insufficient credits. Needed: ${cost}, Available: ${currentBalance}`
         );
         return {
           success: false,
-          reason: `Insufficient Ducks. You need ${cost} Ducks for this action. You have ${currentBalance} Ducks.`,
+          reason: `Insufficient Credits. You need ${cost} Credits for this action. You have ${currentBalance} Credits.`,
         };
       }
 
       const newBalance = currentBalance - cost;
-      wallet.set('totalDucksAvailable', newBalance.toFixed(2));
+      wallet.set('totalCreditsAvailable', newBalance.toFixed(2));
       await wallet.save();
       logger.info(
-        `Deducted ${cost} ducks for ${actionType} from user ${userId}. New balance: ${newBalance}`
+        `Deducted ${cost} credits for ${actionType} from user ${userId}. New balance: ${newBalance}`
       );
 
       // Log the transaction
-      await DuckTransaction.create({
+      await CreditTransaction.create({
         userId: userId,
         type: 'deduction',
         amount: cost.toFixed(2),
@@ -350,10 +350,10 @@ export class BillingService {
         details: { actionType, protocolLevel, totalTokens },
       });
 
-      return { success: true, newBalance: newBalance.toFixed(2), deductedDucks: cost.toFixed(2) };
+      return { success: true, newBalance: newBalance.toFixed(2), deductedCredits: cost.toFixed(2) };
     } catch (error) {
-      logger.error(`Error deducting ducks for action ${actionType} for user ${userId}: ${error}`);
-      return { success: false, reason: 'Failed to deduct ducks due to an internal error.' };
+      logger.error(`Error deducting credits for action ${actionType} for user ${userId}: ${error}`);
+      return { success: false, reason: 'Failed to deduct credits due to an internal error.' };
     }
   }
   // --- END ADDED ---
@@ -367,7 +367,7 @@ export class BillingService {
     try {
       const userTier = await this.getUserTier(userId);
       const wallet = await this.applyDailyAndMonthlyResets(userId);
-      const tierConfig = getDuckAllowanceByTier(userTier);
+      const tierConfig = getCreditAllowanceByTier(userTier);
       const modelAccess = getModelAccessByTier(userTier);
 
       if (userTier === 'pro') {
@@ -381,16 +381,16 @@ export class BillingService {
         };
       }
 
-      const estimatedCost = calculateCostInDucks(userTier, estimatedTokens, interactionType);
+      const estimatedCost = calculateCostInCredits(userTier, estimatedTokens, interactionType);
       if (estimatedCost === 0) {
         return { allowed: true, estimatedCost: 0 };
       }
 
-      const currentBalance = parseFloat(wallet.totalDucksAvailable);
+      const currentBalance = parseFloat(wallet.totalCreditsAvailable);
       if (currentBalance < estimatedCost) {
         return {
           allowed: false,
-          reason: `Insufficient Ducks. You need ${estimatedCost} Ducks but only have ${currentBalance}. Upgrade or wait for daily/monthly allocation.`,
+          reason: `Insufficient Credits. You need ${estimatedCost} Credits but only have ${currentBalance}. Upgrade or wait for daily/monthly allocation.`,
           estimatedCost,
         };
       }
@@ -432,20 +432,20 @@ export class BillingService {
       protocol: { count: number; limit: number; unlimited: boolean };
     };
     aiUsage: {
-      totalDucksAvailable: number;
-      monthlyDuckQuota: number;
-      dailyDuckBonusRemaining: number;
-      ducksConsumedThisMonth: number;
-      ducksConsumedToday: number;
-      unlimitedDucks: boolean;
+      totalCreditsAvailable: number;
+      monthlyCreditQuota: number;
+      dailyCreditBonusRemaining: number;
+      creditsConsumedThisMonth: number;
+      creditsConsumedToday: number;
+      unlimitedCredits: boolean;
     };
     availableModels: string[];
-    transactions: DuckTransaction[];
+    transactions: CreditTransaction[];
   }> {
     try {
       const userTier = await this.getUserTier(userId);
       const wallet = await this.applyDailyAndMonthlyResets(userId);
-      const tierConfig = getDuckAllowanceByTier(userTier);
+      const tierConfig = getCreditAllowanceByTier(userTier);
       const contentLimits = getContentLimitsByTier(userTier);
 
       const currentCastCount = await CastModel.count({ where: { userId } });
@@ -455,8 +455,8 @@ export class BillingService {
       const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
       const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
 
-      const ducksConsumedThisMonth =
-        (await DuckTransaction.sum('amount', {
+      const creditsConsumedThisMonth =
+        (await CreditTransaction.sum('amount', {
           where: {
             userId,
             type: 'deduction',
@@ -464,8 +464,8 @@ export class BillingService {
           },
         })) || 0;
 
-      const ducksConsumedToday =
-        (await DuckTransaction.sum('amount', {
+      const creditsConsumedToday =
+        (await CreditTransaction.sum('amount', {
           where: {
             userId,
             type: 'deduction',
@@ -473,7 +473,7 @@ export class BillingService {
           },
         })) || 0;
 
-      const recentTransactions = await DuckTransaction.findAll({
+      const recentTransactions = await CreditTransaction.findAll({
         where: { userId },
         order: [['createdAt', 'DESC']],
         limit: 10,
@@ -493,12 +493,12 @@ export class BillingService {
           },
         },
         aiUsage: {
-          totalDucksAvailable: parseFloat(wallet.totalDucksAvailable),
-          monthlyDuckQuota: parseFloat(wallet.monthlyDuckQuota),
-          dailyDuckBonusRemaining: parseFloat(wallet.dailyDuckBonusRemaining),
-          ducksConsumedThisMonth: ducksConsumedThisMonth,
-          ducksConsumedToday: ducksConsumedToday,
-          unlimitedDucks: userTier === 'pro',
+          totalCreditsAvailable: parseFloat(wallet.totalCreditsAvailable),
+          monthlyCreditQuota: parseFloat(wallet.monthlyCreditQuota),
+          dailyCreditBonusRemaining: parseFloat(wallet.dailyCreditBonusRemaining),
+          creditsConsumedThisMonth: creditsConsumedThisMonth,
+          creditsConsumedToday: creditsConsumedToday,
+          unlimitedCredits: userTier === 'pro',
         },
         availableModels: getModelAccessByTier(userTier),
         transactions: recentTransactions,
@@ -526,46 +526,46 @@ export class BillingService {
       }
 
       logger.info(
-        `📊 Old tier: ${oldTier}, New tier: ${newTier}, oneTimeDuckGrantGiven: ${wallet.oneTimeDuckGrantGiven}`
+        `📊 Old tier: ${oldTier}, New tier: ${newTier}, oneTimeCreditGrantGiven: ${wallet.oneTimeCreditGrantGiven}`
       );
 
       if (oldTier === 'trial' && newTier !== 'trial') {
-        const newTierConfig = getDuckAllowanceByTier(newTier);
-        const initialDucks = newTierConfig.initialDucks;
+        const newTierConfig = getCreditAllowanceByTier(newTier);
+        const initialCredits = newTierConfig.initialCredits;
 
-        logger.info(` Granting ${initialDucks} ducks to user ${userId}`);
+        logger.info(` Granting ${initialCredits} credits to user ${userId}`);
 
         //  Convert string to number for calculations
-        const currentBalance = parseFloat(wallet.totalDucksAvailable);
-        const newBalance = Math.round((currentBalance + initialDucks) * 100) / 100;
+        const currentBalance = parseFloat(wallet.totalCreditsAvailable);
+        const newBalance = Math.round((currentBalance + initialCredits) * 100) / 100;
 
         //  Convert back to string before saving
-        wallet.set('totalDucksAvailable', newBalance.toFixed(2));
-        wallet.set('oneTimeDuckGrantGiven', true);
+        wallet.set('totalCreditsAvailable', newBalance.toFixed(2));
+        wallet.set('oneTimeCreditGrantGiven', true);
 
         await wallet.save({
-          fields: ['totalDucksAvailable', 'oneTimeDuckGrantGiven'],
+          fields: ['totalCreditsAvailable', 'oneTimeCreditGrantGiven'],
         });
 
         logger.info(` Wallet save completed for user ${userId}`);
 
         //  VERIFY THE SAVE WORKED
         const updatedWallet = await UserWallet.findByPk(wallet.id);
-        logger.info(` Verified saved balance: ${updatedWallet?.totalDucksAvailable}`);
+        logger.info(` Verified saved balance: ${updatedWallet?.totalCreditsAvailable}`);
 
-        logger.info(` Wallet saved with new balance: ${wallet.totalDucksAvailable}`);
+        logger.info(` Wallet saved with new balance: ${wallet.totalCreditsAvailable}`);
 
-        await DuckTransaction.create({
+        await CreditTransaction.create({
           userId,
           type: 'allocation',
-          amount: initialDucks.toFixed(2),
-          balanceAfter: wallet.totalDucksAvailable,
+          amount: initialCredits.toFixed(2),
+          balanceAfter: wallet.totalCreditsAvailable,
           description: `One-time upgrade bonus for ${newTier} tier.`,
           details: { oldTier, newTier, bonusType: 'upgrade' },
         });
 
         logger.info(
-          ` Granted ${initialDucks} upgrade bonus ducks to user ${userId} for ${newTier} tier`
+          ` Granted ${initialCredits} upgrade bonus credits to user ${userId} for ${newTier} tier`
         );
       } else {
         logger.info(`ℹ️ No bonus granted. Conditions not met.`);
@@ -617,7 +617,7 @@ export class BillingService {
 
     const billingStatus = {
       isTrialExpired: false,
-      isOutOfDucks: false,
+      isOutOfCredits: false,
       shouldShowUpgradePrompt: false,
       trialDaysLeft: null as number | null,
       currentTier: tier,
@@ -636,23 +636,23 @@ export class BillingService {
         billingStatus.trialDaysLeft = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
       }
 
-      // Check duck balance
-      const balance = parseFloat(wallet.totalDucksAvailable);
-      const isOutOfDucks = balance <= 0;
-      billingStatus.isOutOfDucks = isOutOfDucks;
+      // Check credit balance
+      const balance = parseFloat(wallet.totalCreditsAvailable);
+      const isOutOfCredits = balance <= 0;
+      billingStatus.isOutOfCredits = isOutOfCredits;
 
-      // Should show upgrade prompt if expired OR out of ducks
-      billingStatus.shouldShowUpgradePrompt = !!isTrialExpired || isOutOfDucks;
+      // Should show upgrade prompt if expired OR out of credits
+      billingStatus.shouldShowUpgradePrompt = !!isTrialExpired || isOutOfCredits;
     }
 
     // Also include wallet info for convenience
     return {
       ...billingStatus,
       wallet: {
-        totalDucksAvailable: parseFloat(wallet.totalDucksAvailable),
-        monthlyDuckQuota: parseFloat(wallet.monthlyDuckQuota),
-        dailyDuckBonusRemaining: parseFloat(wallet.dailyDuckBonusRemaining),
-        rolloverDucks: parseFloat(wallet.rolloverDucks),
+        totalCreditsAvailable: parseFloat(wallet.totalCreditsAvailable),
+        monthlyCreditQuota: parseFloat(wallet.monthlyCreditQuota),
+        dailyCreditBonusRemaining: parseFloat(wallet.dailyCreditBonusRemaining),
+        rolloverCredits: parseFloat(wallet.rolloverCredits),
         lastDailyReset: wallet.lastDailyBonusReset?.toISOString() || null,
         lastMonthlyReset: wallet.lastMonthlyReset?.toISOString() || null,
       },

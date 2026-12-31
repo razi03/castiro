@@ -59,7 +59,7 @@ export interface ProtocolType {
   isActive: boolean;
   createdAt?: Date;
   updatedAt?: Date;
-  deductedDucks?:string;
+  deductedCredits?:string;
 }
 
 export interface CreateProtocolPayload {

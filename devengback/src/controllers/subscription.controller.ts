@@ -61,7 +61,7 @@ export const createCheckoutSession = async (req: Request, res: Response): Promis
     }
     // --- END ADDED ---
 
-    // Ensure a UserWallet exists if it's used for other functionalities (like Ducks).
+    // Ensure a UserWallet exists if it's used for other functionalities (like Credits).
     // stripeCustomerId is NOT managed here anymore.
     let userWallet = await UserWallet.findOne({ where: { userId: user.id } });
     if (!userWallet) {

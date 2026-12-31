@@ -62,7 +62,7 @@ const plans: Plan[] = [
     features: [
       "3 Cast Members",
       "3 Protocols (Level 1)", // More specific based on restrictedProtocolLevels
-      "100 Initial Ducks (One-time)", // Added from backend
+      "100 Initial Credits (One-time)", // Added from backend
       "Basic Operator Profile",
       "Core Functionality",
     ],
@@ -78,8 +78,8 @@ const plans: Plan[] = [
       "Unlimited Cast Members",
       "Unlimited Protocols ",
       "All Levels Unlocked",
-      "1500 Monthly Ducks Quota",
-      "40% rollover unused Ducks",
+      "1500 Monthly Credit Quota",
+      "40% rollover unused Credits",
       "Task Tracking System",
       "Priority Support",
     ],
@@ -95,7 +95,7 @@ const plans: Plan[] = [
     features: [
       "Unlimited Cast Members", // Matches backend Infinity
       "Unlimited Protocols (All Levels)", // Matches backend Infinity
-      "10,000 Monthly Ducks Quota", // Added from backend
+      "10,000 Monthly Credit Quota", // Added from backend
       "Everything in Core", // Still good to keep as a general statement
       "Team Collaboration",
       "Custom Cast Member API",
@@ -137,11 +137,11 @@ const FeatureCheck = ({ children }: { children: React.ReactNode }) => (
 const CountdownDisplay = ({
   trialDaysLeft,
   currentPeriodEnd,
-  totalDucks,
+  totalCredits,
 }: {
   trialDaysLeft: number | null;
   currentPeriodEnd: string | null;
-  totalDucks: number;
+  totalCredits: number;
 }) => {
 
   const [timeLeft, setTimeLeft] = useState({
@@ -191,7 +191,7 @@ const CountdownDisplay = ({
           </span>
         </div>
         <span className="hidden sm:inline">•</span>
-        <span className="font-medium">{totalDucks} ducks remaining</span>
+        <span className="font-medium">{totalCredits} credits remaining</span>
       </div>
 
       <div className="w-full sm:max-w-xl px-2 sm:px-0">
@@ -295,9 +295,9 @@ const Subscription = () => {
 
   const currentTier = subscriptionStatus?.tier;
   const isPaidUser = currentTier === "core" || currentTier === "pro";
-  // Get trial days left and total ducks from billing status
+  // Get trial days left and total credits from billing status
   const trialDaysLeft = billingStatus?.trialDaysLeft;
-  const totalDucksAvailable = billingStatus?.wallet?.totalDucksAvailable || 0;
+  const totalCreditsAvailable = billingStatus?.wallet?.totalCreditsAvailable || 0;
 
   if (isLoading || isBillingLoading || isPaymentLoading) {
     return (
@@ -387,7 +387,7 @@ const Subscription = () => {
           <CountdownDisplay
             trialDaysLeft={billingStatus.trialDaysLeft}
             currentPeriodEnd={billingStatus.subscription?.currentPeriodEnd}
-            totalDucks={billingStatus.wallet?.totalDucksAvailable || 0}
+            totalCredits={billingStatus.wallet?.totalCreditsAvailable || 0}
           />
 
         )}
@@ -401,8 +401,8 @@ const Subscription = () => {
               const isCurrentPlan = subscriptionStatus?.tier === "core";
               const isSubscribed = subscriptionStatus?.tier === "core";
               const trialDaysLeft = billingStatus?.trialDaysLeft ?? 0;
-              const totalDucksAvailable =
-                billingStatus?.wallet?.totalDucksAvailable || 0;
+              const totalCreditsAvailable =
+                billingStatus?.wallet?.totalCreditsAvailable || 0;
 
               return (
                 <motion.div

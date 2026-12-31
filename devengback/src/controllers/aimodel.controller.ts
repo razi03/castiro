@@ -68,7 +68,7 @@ export class AIModelController {
           'maxTokens',
           'inputCostPerToken',
           'outputCostPerToken',
-          'duckCostMultiplier',
+          'creditCostMultiplier',
           'capabilities',
           'tierAccess',
           'description',

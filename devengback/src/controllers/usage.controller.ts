@@ -74,7 +74,7 @@ export const checkTemplateLimit = async (req: Request, res: Response): Promise<v
 };
 
 /**
- * Check if user can generate AI content (e.g., if they have enough Ducks)
+ * Check if user can generate AI content (e.g., if they have enough Credits)
  * This is a general check for the UI to disable/enable AI features.
  * The actual deduction happens in `addMessage`.
  */

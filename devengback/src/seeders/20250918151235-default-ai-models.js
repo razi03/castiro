@@ -8,7 +8,7 @@ module.exports = {
     await queryInterface.bulkDelete('ai_models', {}, {});
 
     const models = [
-      // BUDGET TIER (2-3 Ducks per message)
+      // BUDGET TIER (2-3 Credits per message)
       {
         id: uuidv4(),
         name: 'gpt-3.5-turbo',
@@ -19,7 +19,7 @@ module.exports = {
         max_tokens: 16385,
         input_cost_per_token: 0.0000005,
         output_cost_per_token: 0.0000015,
-        duck_cost_multiplier: 0.8,
+        credit_cost_multiplier: 0.8,
         capabilities: JSON.stringify(['basic_chat', 'simple_coding']),
         tier_access: JSON.stringify(['trial', 'core', 'pro']),
         is_active: true,
@@ -37,7 +37,7 @@ module.exports = {
         max_tokens: 200000,
         input_cost_per_token: 0.0000005,
         output_cost_per_token: 0.0000015,
-        duck_cost_multiplier: 0.8,
+        credit_cost_multiplier: 0.8,
         capabilities: JSON.stringify(['text_chat', 'fast_response', 'long_context']),
         tier_access: JSON.stringify(['trial', 'core', 'pro']),
         is_active: true,
@@ -46,7 +46,7 @@ module.exports = {
         updated_at: new Date(),
       },
 
-      // STANDARD TIER (4-5 Ducks per message)
+      // STANDARD TIER (4-5 Credits per message)
       {
         id: uuidv4(),
         name: 'gpt-4o-mini',
@@ -57,7 +57,7 @@ module.exports = {
         max_tokens: 128000,
         input_cost_per_token: 0.00000015,
         output_cost_per_token: 0.0000006,
-        duck_cost_multiplier: 1.0,
+        credit_cost_multiplier: 1.0,
         capabilities: JSON.stringify(['web_search', 'code_execution', 'reasoning']),
         tier_access: JSON.stringify(['core', 'pro']),
         is_active: true,
@@ -76,7 +76,7 @@ module.exports = {
         max_tokens: 1000000,
         input_cost_per_token: 0.00000015,
         output_cost_per_token: 0.0000006,
-        duck_cost_multiplier: 1.0,
+        credit_cost_multiplier: 1.0,
         capabilities: JSON.stringify([
           'text_chat',
           'image_analysis',
@@ -91,7 +91,7 @@ module.exports = {
         updated_at: new Date(),
       },
 
-      // PREMIUM TIER (8-10 Ducks per message)
+      // PREMIUM TIER (8-10 Credits per message)
       {
         id: uuidv4(),
         name: 'gpt-4o',
@@ -102,7 +102,7 @@ module.exports = {
         max_tokens: 128000,
         input_cost_per_token: 0.0000025,
         output_cost_per_token: 0.00001,
-        duck_cost_multiplier: 1.5,
+        credit_cost_multiplier: 1.5,
         capabilities: JSON.stringify([
           'web_search',
           'code_execution',
@@ -127,7 +127,7 @@ module.exports = {
         max_tokens: 200000,
         input_cost_per_token: 0.000003,
         output_cost_per_token: 0.000015,
-        duck_cost_multiplier: 1.8,
+        credit_cost_multiplier: 1.8,
         capabilities: JSON.stringify([
           'advanced_reasoning',
           'complex_coding',

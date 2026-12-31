@@ -11,7 +11,7 @@ export interface IAIModel {
   maxTokens?: number;
   inputCostPerToken: number;
   outputCostPerToken: number;
-  duckCostMultiplier: number;
+  creditCostMultiplier: number;
   capabilities?: string[];
   tierAccess: string[];
   isActive: boolean;
@@ -36,7 +36,7 @@ class AIModel extends Model<IAIModel, AIModelCreationAttributes> implements IAIM
   declare maxTokens?: number;
   declare inputCostPerToken: number;
   declare outputCostPerToken: number;
-  declare duckCostMultiplier: number;
+  declare creditCostMultiplier: number;
   declare capabilities?: string[];
   declare tierAccess: string[];
   declare isActive: boolean;
@@ -99,11 +99,11 @@ AIModel.init(
       defaultValue: 0,
       field: 'output_cost_per_token',
     },
-    duckCostMultiplier: {
+    creditCostMultiplier: {
       type: DataTypes.DECIMAL(4, 2),
       allowNull: false,
       defaultValue: 1.0,
-      field: 'duck_cost_multiplier',
+      field: 'credit_cost_multiplier',
     },
     capabilities: {
       type: DataTypes.JSONB,

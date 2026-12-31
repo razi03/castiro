@@ -2,25 +2,25 @@
 
 module.exports = {
   up: async (queryInterface, Sequelize) => {
-    await queryInterface.changeColumn('user_wallets', 'total_ducks_available', {
+    await queryInterface.changeColumn('user_wallets', 'total_credits_available', {
       type: Sequelize.DECIMAL(10, 2),
       allowNull: false,
       defaultValue: 0,
     });
 
-    await queryInterface.changeColumn('user_wallets', 'monthly_duck_quota', {
+    await queryInterface.changeColumn('user_wallets', 'monthly_credit_quota', {
       type: Sequelize.DECIMAL(10, 2),
       allowNull: false,
       defaultValue: 0,
     });
 
-    await queryInterface.changeColumn('user_wallets', 'daily_duck_bonus_remaining', {
+    await queryInterface.changeColumn('user_wallets', 'daily_credit_bonus_remaining', {
       type: Sequelize.DECIMAL(10, 2),
       allowNull: false,
       defaultValue: 0,
     });
 
-    await queryInterface.changeColumn('user_wallets', 'rollover_ducks', {
+    await queryInterface.changeColumn('user_wallets', 'rollover_credits', {
       type: Sequelize.DECIMAL(10, 2),
       allowNull: false,
       defaultValue: 0,
@@ -28,25 +28,25 @@ module.exports = {
   },
 
   down: async (queryInterface, Sequelize) => {
-    await queryInterface.changeColumn('user_wallets', 'total_ducks_available', {
+    await queryInterface.changeColumn('user_wallets', 'total_credits_available', {
       type: Sequelize.FLOAT,
       allowNull: false,
       defaultValue: 0,
     });
 
-    await queryInterface.changeColumn('user_wallets', 'monthly_duck_quota', {
+    await queryInterface.changeColumn('user_wallets', 'monthly_credit_quota', {
       type: Sequelize.INTEGER,
       allowNull: false,
       defaultValue: 0,
     });
 
-    await queryInterface.changeColumn('user_wallets', 'daily_duck_bonus_remaining', {
+    await queryInterface.changeColumn('user_wallets', 'daily_credit_bonus_remaining', {
       type: Sequelize.INTEGER,
       allowNull: false,
       defaultValue: 0,
     });
 
-    await queryInterface.changeColumn('user_wallets', 'rollover_ducks', {
+    await queryInterface.changeColumn('user_wallets', 'rollover_credits', {
       type: Sequelize.INTEGER,
       allowNull: false,
       defaultValue: 0,

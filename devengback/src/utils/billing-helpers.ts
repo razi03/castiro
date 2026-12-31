@@ -1,8 +1,8 @@
-interface IDuckAllowanceConfig {
-  initialDucks: number; // Ducks granted when a new wallet is created for this tier
-  monthlyQuota: number; // Ducks granted monthly
-  dailyBonus: number; // Ducks granted daily on login
-  costPerToken: number; // Cost in Ducks per token (input or output)
+interface ICreditAllowanceConfig {
+  initialCredits: number; // Credits granted when a new wallet is created for this tier
+  monthlyQuota: number; // Credits granted monthly
+  dailyBonus: number; // Credits granted daily on login
+  costPerToken: number; // Cost in Credits per token (input or output)
   aiImageGenerationCost: number; // Flat cost for image generation
   taskStartCost: number; // Cost for starting tasks
   castCreateCost: number; // Cost for creating casts
@@ -18,7 +18,7 @@ interface IContentLimitsConfig {
 
 interface ITierConfig {
   name: string;
-  duckAllowance: IDuckAllowanceConfig;
+  creditAllowance: ICreditAllowanceConfig;
   contentLimits: IContentLimitsConfig;
   modelAccess: string[]; // Array of AI model names accessible by this tier
 }
@@ -27,11 +27,11 @@ interface ITierConfig {
 
 export const TRIAL_TIER_LIMITS: ITierConfig = {
   name: 'trial',
-  duckAllowance: {
-    initialDucks: 5000, // Demo-friendly: ~325k tokens (~150 chat turns) so the wallet looks healthy on stage
+  creditAllowance: {
+    initialCredits: 5000, // Demo-friendly: ~325k tokens (~150 chat turns) so the wallet looks healthy on stage
     monthlyQuota: 5000, // Demo: monthly reset awards 5000 — keeps wallet healthy if reset fires during trial
     dailyBonus: 0,
-    costPerToken: 0.0154, // 1 Duck = ~65 tokens
+    costPerToken: 0.0154, // 1 Credit = ~65 tokens
     aiImageGenerationCost: 10,
     taskStartCost: 0.02,
     castCreateCost: 12,
@@ -48,8 +48,8 @@ export const TRIAL_TIER_LIMITS: ITierConfig = {
 
 export const CORE_TIER_LIMITS: ITierConfig = {
   name: 'core',
-  duckAllowance: {
-    initialDucks: 1500,
+  creditAllowance: {
+    initialCredits: 1500,
     monthlyQuota: 1500,
     dailyBonus: 20,
     costPerToken: 0.0154,
@@ -69,8 +69,8 @@ export const CORE_TIER_LIMITS: ITierConfig = {
 
 export const PRO_TIER_LIMITS: ITierConfig = {
   name: 'pro',
-  duckAllowance: {
-    initialDucks: 100,
+  creditAllowance: {
+    initialCredits: 100,
     monthlyQuota: 10000, // TBD, set to 10,000
     dailyBonus: 20,
     costPerToken: 0.0154,
@@ -107,10 +107,10 @@ export const getTierConfig = (tier: string): ITierConfig => {
 };
 
 /**
- * Get duck allowance configuration for a specific tier.
+ * Get credit allowance configuration for a specific tier.
  */
-export const getDuckAllowanceByTier = (tier: string): IDuckAllowanceConfig => {
-  return getTierConfig(tier).duckAllowance;
+export const getCreditAllowanceByTier = (tier: string): ICreditAllowanceConfig => {
+  return getTierConfig(tier).creditAllowance;
 };
 
 /**
@@ -128,21 +128,21 @@ export const getModelAccessByTier = (tier: string): string[] => {
 };
 
 /**
- * Calculates the cost in Ducks for an interaction.
+ * Calculates the cost in Credits for an interaction.
  *
  * @param tier The user's subscription tier.
  * @param totalTokens Total tokens for token-based interactions.
  * @param interactionType Type of interaction (e.g., 'chat', 'image_gen', 'task_start').
  * @param protocolLevel Protocol level for 'protocol_create' or 'protocol' (optional).
- * @returns The cost in Ducks.
+ * @returns The cost in Credits.
  */
-export const calculateCostInDucks = (
+export const calculateCostInCredits = (
   tier: string,
   totalTokens: number,
   interactionType: string,
   protocolLevel?: number
 ): number => {
-  const tierAllowance = getDuckAllowanceByTier(tier);
+  const tierAllowance = getCreditAllowanceByTier(tier);
 
   switch (interactionType) {
     case 'image_gen':
@@ -172,39 +172,39 @@ export const calculateCostInDucks = (
  * Grants daily login bonus if eligible.
  *
  * @param wallet The user wallet object.
- * @returns Number of Ducks granted.
+ * @returns Number of Credits granted.
  */
 export const grantDailyBonus = (wallet: {
   tier: string;
-  totalDucksAvailable: number;
+  totalCreditsAvailable: number;
   lastDailyBonusReset?: Date;
-  dailyDuckBonusRemaining: number;
+  dailyCreditBonusRemaining: number;
 }): number => {
   const now = new Date();
   const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  const tierAllowance = getDuckAllowanceByTier(wallet.tier);
+  const tierAllowance = getCreditAllowanceByTier(wallet.tier);
 
   if (wallet.lastDailyBonusReset && wallet.lastDailyBonusReset >= todayStart) {
     return 0;
   }
 
   const bonus = tierAllowance.dailyBonus;
-  wallet.totalDucksAvailable += bonus;
-  wallet.dailyDuckBonusRemaining = bonus;
+  wallet.totalCreditsAvailable += bonus;
+  wallet.dailyCreditBonusRemaining = bonus;
   wallet.lastDailyBonusReset = now;
   return bonus;
 };
 
 /**
- * Calculates rollover Ducks for the next month.
+ * Calculates rollover Credits for the next month.
  *
- * @param unusedDucks Number of unused Ducks.
+ * @param unusedCredits Number of unused Credits.
  * @param tier The user's subscription tier.
- * @returns Number of Ducks to roll over.
+ * @returns Number of Credits to roll over.
  */
-export const calculateRollover = (unusedDucks: number, tier: string): number => {
+export const calculateRollover = (unusedCredits: number, tier: string): number => {
   if (tier === 'trial') return 0;
-  return unusedDucks * 0.4; // 40% of remaining Ducks roll over, no fixed cap
+  return unusedCredits * 0.4; // 40% of remaining Credits roll over, no fixed cap
 };
 
 export const formatStripeStatus = (status: string | null): string => {

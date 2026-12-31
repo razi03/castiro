@@ -578,7 +578,7 @@ export function ProtocolCreator({
         );
         toast({
           title: "Protocol Created",
-          description: `${newProtocol.name} has been created successfully.\n Deduction: ${newProtocol.deductedDucks} Ducks.`,
+          description: `${newProtocol.name} has been created successfully.\n Deduction: ${newProtocol.deductedCredits} Credits.`,
         });
 
         onProtocolCreated?.(newProtocol);

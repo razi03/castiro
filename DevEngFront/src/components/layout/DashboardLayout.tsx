@@ -2,7 +2,7 @@ import { ReactNode, useEffect, useRef, useState } from "react";
 import { useLocation, Link } from "react-router-dom";
 // import Walkthrough from "../Walkthrough/walkthrough";
 import headerlogo from "@/assets/Dashboard/headerlogo.png";
-import ducklogo from "@/assets/Dashboard/duck.png";
+import iconLogo from "@/assets/Dashboard/castiro-icon.png";
 import dashboardbgheader from "@/assets/Dashboard/dashboardbgheader.png";
 import dashboardbgbottom from "@/assets/Dashboard/dashboardbgbottom.png";
 import { ScrollArea } from "@/components/ui/scroll-area"
@@ -76,10 +76,10 @@ export function DashboardSidebar({ mobile = false }: { mobile?: boolean }) {
   const { data: billingStatus, isLoading: isBillingLoading } = useBillingStatusQuery();
   const { data: walletData } = useUserWallet();
 
-  const RemainingDucks = billingStatus?.wallet?.totalDucksAvailable || 0;
-  const usedDucks = walletData?.aiUsage?.ducksConsumedThisMonth || 0;
-  const TotalDucks = RemainingDucks + usedDucks;
-  const progressPercent = TotalDucks > 0 ? (usedDucks / TotalDucks) * 100 : 0;
+  const RemainingCredits = billingStatus?.wallet?.totalCreditsAvailable || 0;
+  const usedCredits = walletData?.aiUsage?.creditsConsumedThisMonth || 0;
+  const TotalCredits = RemainingCredits + usedCredits;
+  const progressPercent = TotalCredits > 0 ? (usedCredits / TotalCredits) * 100 : 0;
 
   const handleSignOut = () => {
     // localStorage.removeItem("walkthroughFinished");
@@ -228,15 +228,15 @@ export function DashboardSidebar({ mobile = false }: { mobile?: boolean }) {
             {!isCollapsed ? (
               <img
                 src={headerlogo}
-                alt="Desruptive Duck AI"
+                alt="Castiro"
                 width={178}
                 height={38}
                 className="object-contain"
               />
             ) : (
               <img
-                src={ducklogo}
-                alt="Desruptive Duck AI Icon"
+                src={iconLogo}
+                alt="Castiro icon"
                 width={40}
                 height={40}
                 className="object-contain"
@@ -248,7 +248,7 @@ export function DashboardSidebar({ mobile = false }: { mobile?: boolean }) {
         {mobile && (
           <img
             src={headerlogo}
-            alt="Desruptive Duck AI"
+            alt="Castiro"
             width={100}
             height={40}
             className="object-contain"
@@ -653,13 +653,13 @@ export function DashboardSidebar({ mobile = false }: { mobile?: boolean }) {
             <Coins className="text-white" size={20} />
           </div>
         ) : (
-          // When sidebar is expanded — show full Ducks section
+          // When sidebar is expanded — show full Credits section
           <div className="mt-3 px-3 sm:px-4 py-2 flex flex-col items-center gap-1 w-full">
             {/* Title */}
             <div className="w-full flex flex-row items-center justify-between mx-auto">
               <h4 className="text-sm sm:text-base font-[400] text-white mb-1 text-center font-ubuntu flex items-center justify-center gap-2">
                 <Coins size={18} className="ml-2" />
-                <span>Ducks</span>
+                <span>Credits</span>
                 {isBillingLoading && (
                   <Loader2 className="h-4 w-4 animate-spin text-gray-300" />
                 )}
@@ -678,7 +678,7 @@ export function DashboardSidebar({ mobile = false }: { mobile?: boolean }) {
 
                 {/* Remaining Info */}
                 <span className="text-[10px] sm:text-xs text-gray-300 font-ubuntu flex w-[60vw] sm:w-[40vw] md:w-[20vw] lg:w-[12vw] items-center justify-start">
-                  {usedDucks.toFixed(1)} used / {RemainingDucks.toFixed(1)} remaining
+                  {usedCredits.toFixed(1)} used / {RemainingCredits.toFixed(1)} remaining
                 </span>
               </>
             )}

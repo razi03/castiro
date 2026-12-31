@@ -10,7 +10,7 @@ export interface CreateCastMemberPayload {
   invocationPhrases?: string[];
   priority?: number;
   aiModelId?: string; // <-- add
-  deductedDucks?:string;
+  deductedCredits?:string;
 }
 // Payload for updating a cast member (matches backend UpdateCastMemberDTO)
 // All fields are optional for update

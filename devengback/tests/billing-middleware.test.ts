@@ -1,7 +1,7 @@
 /**
  * Smoke tests for src/middleware/billing.middleware.ts.
  *
- * The middleware enforces trial-expiry / out-of-Ducks gates for real users,
+ * The middleware enforces trial-expiry / out-of-Credits gates for real users,
  * but short-circuits to next() for any email containing "demo" so live demos
  * never hit billing walls. We mock BillingService entirely so no DB calls
  * are made — the tests assert pure control-flow.

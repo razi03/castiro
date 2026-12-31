@@ -5,12 +5,12 @@ export interface IUserWallet {
   id: string;
   userId: string;
 
-  // Duck Currency Management
-  totalDucksAvailable: string;
-  monthlyDuckQuota: string;
-  dailyDuckBonusRemaining: string;
+  // Credit Currency Management
+  totalCreditsAvailable: string;
+  monthlyCreditQuota: string;
+  dailyCreditBonusRemaining: string;
   lastDailyBonusReset?: Date;
-  rolloverDucks: string;
+  rolloverCredits: string;
   lastMonthlyReset?: Date;
 
   // Content Specific Limits (from your plan)
@@ -18,7 +18,7 @@ export interface IUserWallet {
   protocolsCount: number;
 
   // For price transition (Core Plan)
-  oneTimeDuckGrantGiven: boolean;
+  oneTimeCreditGrantGiven: boolean;
 
   createdAt?: Date;
   updatedAt?: Date;
@@ -30,29 +30,29 @@ interface UserWalletCreationAttributes
     | 'id'
     | 'createdAt'
     | 'updatedAt'
-    | 'totalDucksAvailable'
-    | 'monthlyDuckQuota'
-    | 'dailyDuckBonusRemaining'
+    | 'totalCreditsAvailable'
+    | 'monthlyCreditQuota'
+    | 'dailyCreditBonusRemaining'
     | 'lastDailyBonusReset'
-    | 'rolloverDucks'
+    | 'rolloverCredits'
     | 'lastMonthlyReset'
     | 'castMembersCount'
     | 'protocolsCount'
-    | 'oneTimeDuckGrantGiven'
+    | 'oneTimeCreditGrantGiven'
   > {}
 
 class UserWallet extends Model<IUserWallet, UserWalletCreationAttributes> implements IUserWallet {
   declare id: string;
   declare userId: string;
-  declare totalDucksAvailable: string;
-  declare monthlyDuckQuota: string;
-  declare dailyDuckBonusRemaining: string;
+  declare totalCreditsAvailable: string;
+  declare monthlyCreditQuota: string;
+  declare dailyCreditBonusRemaining: string;
   declare lastDailyBonusReset?: Date;
-  declare rolloverDucks: string;
+  declare rolloverCredits: string;
   declare lastMonthlyReset?: Date;
   declare castMembersCount: number;
   declare protocolsCount: number;
-  declare oneTimeDuckGrantGiven: boolean;
+  declare oneTimeCreditGrantGiven: boolean;
   declare createdAt: Date;
   declare updatedAt: Date;
 }
@@ -76,34 +76,34 @@ UserWallet.init(
       onDelete: 'CASCADE',
       field: 'user_id',
     },
-    totalDucksAvailable: {
+    totalCreditsAvailable: {
       type: DataTypes.DECIMAL(10, 2),
       defaultValue: 0,
       allowNull: false,
-      field: 'total_ducks_available',
+      field: 'total_credits_available',
     },
-    monthlyDuckQuota: {
+    monthlyCreditQuota: {
       type: DataTypes.DECIMAL(10, 2),
       defaultValue: 0,
       allowNull: false,
-      field: 'monthly_duck_quota',
+      field: 'monthly_credit_quota',
     },
-    dailyDuckBonusRemaining: {
+    dailyCreditBonusRemaining: {
       type: DataTypes.DECIMAL(10, 2),
       defaultValue: 0,
       allowNull: false,
-      field: 'daily_duck_bonus_remaining',
+      field: 'daily_credit_bonus_remaining',
     },
     lastDailyBonusReset: {
       type: DataTypes.DATE,
       allowNull: true,
       field: 'last_daily_bonus_reset',
     },
-    rolloverDucks: {
+    rolloverCredits: {
       type: DataTypes.DECIMAL(10, 2),
       defaultValue: 0,
       allowNull: false,
-      field: 'rollover_ducks',
+      field: 'rollover_credits',
     },
     lastMonthlyReset: {
       type: DataTypes.DATE,
@@ -122,11 +122,11 @@ UserWallet.init(
       allowNull: false,
       field: 'protocols_count',
     },
-    oneTimeDuckGrantGiven: {
+    oneTimeCreditGrantGiven: {
       type: DataTypes.BOOLEAN,
       defaultValue: false,
       allowNull: false,
-      field: 'one_time_duck_grant_given',
+      field: 'one_time_credit_grant_given',
     },
   },
   {

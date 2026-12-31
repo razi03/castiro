@@ -165,7 +165,7 @@ class ProtocolService {
    * @param data The protocol data to create.
    * @returns A promise that resolves to the created IProtocol object.
    */
-  async create(data: CreateProtocolData): Promise<IProtocol & { deductedDucks?: string }> {
+  async create(data: CreateProtocolData): Promise<IProtocol & { deductedCredits?: string }> {
     try {
       // Ensure userId is present for the limit check
       if (!data.userId) {
@@ -182,7 +182,7 @@ class ProtocolService {
         );
       }
 
-      //  1. Check content limits and duck balance using BillingService ---
+      //  1. Check content limits and credit balance using BillingService ---
       // Pass the protocol level to canCreateTemplate for accurate cost calculation
       const canCreateResult = await BillingService.canCreateTemplate(
         data.userId,
@@ -190,10 +190,10 @@ class ProtocolService {
         data.level
       );
       if (!canCreateResult.allowed) {
-        // Throw ForbiddenError with the reason from BillingService (which now includes duck reasons)
+        // Throw ForbiddenError with the reason from BillingService (which now includes credit reasons)
         throw new ForbiddenError(
           canCreateResult.reason ||
-            'You have reached your limit or have insufficient ducks to create protocols.'
+            'You have reached your limit or have insufficient credits to create protocols.'
         );
       }
       //
@@ -211,8 +211,8 @@ class ProtocolService {
         throw new ConflictError(`Protocol with name "${data.name}" already exists.`);
       }
 
-      // 3. Deduct ducks for the creation action AFTER all other validations pass ---
-      const deductResult = await BillingService.deductDucksForAction(
+      // 3. Deduct credits for the creation action AFTER all other validations pass ---
+      const deductResult = await BillingService.deductCreditsForAction(
         data.userId,
         'protocol_create',
         0,
@@ -222,14 +222,14 @@ class ProtocolService {
         // This case should ideally not be hit if canCreateTemplate is accurate,
         // but it's a final safeguard against race conditions or unexpected state.
         throw new BadRequestError(
-          deductResult.reason || 'Failed to deduct ducks for protocol creation.'
+          deductResult.reason || 'Failed to deduct credits for protocol creation.'
         );
       }
 
       const protocol = await Protocol.create(data);
       return {
         ...protocol.get({ plain: true }),
-        deductedDucks: deductResult.deductedDucks,
+        deductedCredits: deductResult.deductedCredits,
       };
     } catch (error) {
       logger.error('Error creating protocol:', error);

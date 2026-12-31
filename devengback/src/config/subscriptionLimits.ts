@@ -24,9 +24,9 @@ export const TRIAL_TIER_LIMITS = {
   // Maximum response length
   MAX_RESPONSE_LENGTH: 300, // words
 
-  // --- Duck Currency & Content Specific Limits for Free Tier ---
-  MONTHLY_DUCK_ALLOCATION: 0, // Minimal or no monthly Duck allocation
-  DAILY_DUCK_BONUS: 0, // No daily bonus for free users
+  // --- Credit Currency & Content Specific Limits for Free Tier ---
+  MONTHLY_CREDIT_ALLOCATION: 0, // Minimal or no monthly Credit allocation
+  DAILY_CREDIT_BONUS: 0, // No daily bonus for free users
   MAX_CAST_MEMBERS: 3, // Restricted to 3 cast members
   MAX_PROTOCOLS: 3, // Restricted to 3 protocols
 };
@@ -50,9 +50,9 @@ export const CORE_TIER_LIMITS = {
   // Maximum response length
   MAX_RESPONSE_LENGTH: 3000, // words
 
-  // --- Duck Currency & Content Specific Limits for Core Tier ---
-  MONTHLY_DUCK_ALLOCATION: 4500, // 4,500 Ducks/month
-  DAILY_DUCK_BONUS: 20, // 20 Ducks/day for paid users
+  // --- Credit Currency & Content Specific Limits for Core Tier ---
+  MONTHLY_CREDIT_ALLOCATION: 4500, // 4,500 Credits/month
+  DAILY_CREDIT_BONUS: 20, // 20 Credits/day for paid users
   MAX_CAST_MEMBERS: 50, // High but not unlimited, for soft limits
   MAX_PROTOCOLS: 50, // High but not unlimited, for soft limits
 };
@@ -76,9 +76,9 @@ export const PRO_TIER_LIMITS = {
   // Maximum response length
   MAX_RESPONSE_LENGTH: 6000, // Higher limit
 
-  // --- Duck Currency & Content Specific Limits for Pro Tier ---
-  MONTHLY_DUCK_ALLOCATION: 10000, // Higher Duck quota (example value)
-  DAILY_DUCK_BONUS: 20, // Same daily bonus as Core
+  // --- Credit Currency & Content Specific Limits for Pro Tier ---
+  MONTHLY_CREDIT_ALLOCATION: 10000, // Higher Credit quota (example value)
+  DAILY_CREDIT_BONUS: 20, // Same daily bonus as Core
   MAX_CAST_MEMBERS: Infinity, // Unlimited cast members
   MAX_PROTOCOLS: Infinity, // Unlimited protocols
 };

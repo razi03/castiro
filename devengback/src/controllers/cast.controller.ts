@@ -101,7 +101,7 @@ export class CastController {
 
       res.status(201).json({
         castMember: updatedCastMember,
-        deductedDucks: castMember.deductedDucks,
+        deductedCredits: castMember.deductedCredits,
       });
     } catch (error) {
       if (req.tempAvatarPath && fs.existsSync(req.tempAvatarPath)) {

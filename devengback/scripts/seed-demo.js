@@ -70,13 +70,13 @@ const UserSubscription = sequelize.define('UserSubscription', {
 const UserWallet = sequelize.define('UserWallet', {
   id:                        { type: DataTypes.UUID, primaryKey: true, defaultValue: DataTypes.UUIDV4 },
   user_id:                   { type: DataTypes.UUID },
-  total_ducks_available:     { type: DataTypes.FLOAT, defaultValue: 5000 },
-  monthly_duck_quota:        { type: DataTypes.FLOAT, defaultValue: 5000 },
-  daily_duck_bonus_remaining:{ type: DataTypes.FLOAT, defaultValue: 0 },
-  rollover_ducks:            { type: DataTypes.FLOAT, defaultValue: 0 },
+  total_credits_available:     { type: DataTypes.FLOAT, defaultValue: 5000 },
+  monthly_credit_quota:        { type: DataTypes.FLOAT, defaultValue: 5000 },
+  daily_credit_bonus_remaining:{ type: DataTypes.FLOAT, defaultValue: 0 },
+  rollover_credits:            { type: DataTypes.FLOAT, defaultValue: 0 },
   cast_members_count:        { type: DataTypes.INTEGER, defaultValue: 0 },
   protocols_count:           { type: DataTypes.INTEGER, defaultValue: 0 },
-  one_time_duck_grant_given: { type: DataTypes.BOOLEAN, defaultValue: true },
+  one_time_credit_grant_given: { type: DataTypes.BOOLEAN, defaultValue: true },
 }, { tableName: 'user_wallets', underscored: true, timestamps: true });
 
 const Cast = sequelize.define('Cast', {
@@ -198,17 +198,17 @@ async function seed() {
   //  so the lightweight definition above doesn't always populate correctly via .create)
   await sequelize.query(
     `INSERT INTO user_wallets
-       (id, user_id, total_ducks_available, monthly_duck_quota,
-        daily_duck_bonus_remaining, rollover_ducks,
+       (id, user_id, total_credits_available, monthly_credit_quota,
+        daily_credit_bonus_remaining, rollover_credits,
         last_daily_bonus_reset, last_monthly_reset,
-        cast_members_count, protocols_count, one_time_duck_grant_given,
+        cast_members_count, protocols_count, one_time_credit_grant_given,
         created_at, updated_at)
      VALUES
        (gen_random_uuid(), :userId, 5000, 5000, 0, 0,
         NOW(), NOW(), 10, 10, true, NOW(), NOW())`,
     { replacements: { userId } }
   );
-  console.log('🦆  Created wallet (5000 Ducks)');
+  console.log('Created wallet (5000 Credits)');
 
   // 5. Cast Members
   const alexId = uuidv4();

@@ -9,12 +9,12 @@ interface UserWalletData {
     protocol: { count: number; limit: number; unlimited: boolean };
   };
   aiUsage: {
-    totalDucksAvailable: number;
-    monthlyDuckQuota: number;
-    dailyDuckBonusRemaining: number;
-    ducksConsumedThisMonth: number;
-    ducksConsumedToday: number;
-    unlimitedDucks: boolean;
+    totalCreditsAvailable: number;
+    monthlyCreditQuota: number;
+    dailyCreditBonusRemaining: number;
+    creditsConsumedThisMonth: number;
+    creditsConsumedToday: number;
+    unlimitedCredits: boolean;
   };
   availableModels: string[];
   // If you also want to show transactions, define the type here:

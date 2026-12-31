@@ -5,12 +5,12 @@ const { v4: uuidv4 } = require('uuid');
 /** @type {import('sequelize-cli').Migration} */
 module.exports = {
   async up(queryInterface, Sequelize) {
-    const [existingDuck] = await queryInterface.sequelize.query(
-      `SELECT id FROM cast_members WHERE name = 'Duck' LIMIT 1;`
+    const [existingGuide] = await queryInterface.sequelize.query(
+      `SELECT id FROM cast_members WHERE name = 'Guide' LIMIT 1;`
     );
 
-    if (existingDuck.length > 0) {
-      console.log('🦆 Duck already exists. Skipping.');
+    if (existingGuide.length > 0) {
+      console.log('Guide already exists. Skipping.');
       return;
     }
 
@@ -24,7 +24,7 @@ module.exports = {
     }
 
     const adminUserId = admins[0].id;
-    const duckId = uuidv4();
+    const guideId = uuidv4();
 
     // Fetch default model (gpt-4o-mini) — without it, UI shows "Unknown"
     const [models] = await queryInterface.sequelize.query(
@@ -34,19 +34,19 @@ module.exports = {
 
     // Avatar URL points to the actual file served by Node's express.static('/public')
     const backendUrl = process.env.BACKEND_URL || 'http://localhost:3000';
-    const duckAvatar = `${backendUrl}/images/castmember/duck-avatar.webp`;
+    const guideAvatar = `${backendUrl}/images/castmember/guide-avatar.png`;
 
     await queryInterface.bulkInsert('cast_members', [
       {
-        id: duckId,
+        id: guideId,
         user_id: adminUserId,
-        name: 'Duck',
-        functional_role: 'Official Mascot & Platform Guide',
+        name: 'Guide',
+        functional_role: 'Platform Guide',
         description: 'Your go-to assistant for everything about this platform. Ask me anything!',
         default_tone: 'Friendly, helpful, clear',
-        invocation_phrases: JSON.stringify(['Hey Duck', 'Hello Duck', 'Help me Duck']),
+        invocation_phrases: JSON.stringify(['Hey Guide', 'Hello Guide', 'Help me Guide']),
         priority: -100,
-        avatar: duckAvatar,
+        avatar: guideAvatar,
         ai_model_id: aiModelId,
         is_system: true,
         created_at: new Date(),
@@ -54,11 +54,11 @@ module.exports = {
       },
     ]);
 
-    console.log(' Duck created and assigned to admin user!');
+    console.log(' Guide created and assigned to admin user!');
   },
 
   async down(queryInterface, Sequelize) {
-    await queryInterface.bulkDelete('cast_members', { name: 'Duck' });
-    console.log('🦆 Duck deleted.');
+    await queryInterface.bulkDelete('cast_members', { name: 'Guide' });
+    console.log('Guide deleted.');
   },
 };
